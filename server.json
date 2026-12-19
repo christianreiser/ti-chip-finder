@@ -3,7 +3,7 @@
   "name": "org.insightme.chipfinder/ti-chip-finder",
   "title": "TI Chip Finder",
   "description": "Independent MCP server for Texas Instruments parts and datasheets. Not affiliated with TI.",
-  "version": "2026.12.19.1",
+  "version": "2026.12.20",
   "websiteUrl": "https://chipfinder.insightme.org/",
   "repository": {
     "url": "https://github.com/christianreiser/ti-chip-finder",
