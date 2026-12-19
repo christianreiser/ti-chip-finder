@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "org.insightme.chipfinder/ti-chip-finder",
+  "title": "TI Chip Finder",
+  "description": "Independent MCP server for Texas Instruments parts and datasheets. Not affiliated with TI.",
+  "version": "2026.12.19.1",
+  "websiteUrl": "https://chipfinder.insightme.org/",
+  "repository": {
+    "url": "https://github.com/christianreiser/ti-chip-finder",
+    "source": "github",
+    "id": "1502825537"
+  },
+  "icons": [
+    {
+      "src": "https://chipfinder.insightme.org/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://chipfinder.insightme.org/mcp"
+    }
+  ]
+}
