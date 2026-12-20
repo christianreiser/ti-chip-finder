@@ -75,12 +75,24 @@ Other clients: https://chipfinder.insightme.org/#install
 | `read_datasheet` | Full text of 1-4 consecutive pages of a document, with the parts the document covers |
 | `get_layout_guidelines` | The board layout section of a part's own datasheet, word for word: what must sit close to which pin, how to route and ground, the thermal pad |
 | `run_sql` | Read-only SQL on the database, for questions the other tools cannot express |
+| `compare_pins` | Can part B replace part A on the same footprint: per shared package, only the pins that differ |
 | `cross_reference` | TI's public cross-reference and pin-to-pin tables from TI migration guides, for competitor part numbers |
 | `check_errata` | Silicon errata for an MSP part (MSPM0 / MSP430) with workaround and page link |
 | `get_design_rules` | What a schematic must respect for one part (MSPM0, MSPM33): required external parts, supply range, absolute maximum ratings, IO levels, clock limits, debug pins |
 | `get_pins` | Pinout of an MSPM0 or MSPM33 part: every pin of every package with all its functions and mux values |
 | `get_coverage` | What this server holds and what it does not, counted from its database at the time of the call |
 | `report_gap` | Tell the operator of this server that its data or tools could not answer a question, or that a function is missing |
+
+## Schematic review skill (Claude Code)
+
+[`skills/ti-schematic-review`](skills/ti-schematic-review) reviews an Altium or KiCad schematic, or a text netlist, against the datasheets of the TI parts on it. In a blind test on three boards it had never seen it found 7.5 of 10 planted mistakes; Claude alone found 5.7. [Method, numbers and limits](https://chipfinder.insightme.org/benchmark).
+
+```sh
+git clone https://github.com/christianreiser/ti-chip-finder
+mkdir -p ~/.claude/skills && cp -r ti-chip-finder/skills/ti-schematic-review ~/.claude/skills/
+```
+
+Then connect the server as above, start a new session and ask: `Review the schematic in <folder>`. It is a second pair of eyes, not a sign-off. [What is sent where, and all options](skills/ti-schematic-review/README.md).
 
 ## Limits
 
@@ -90,7 +102,7 @@ Other clients: https://chipfinder.insightme.org/#install
 
 ## About this repository
 
-It holds the install steps and the registry entry (`server.json`) of the hosted server. The server is listed in the official MCP Registry as `org.insightme.chipfinder/ti-chip-finder`.
+It holds the install steps and the registry entry (`server.json`) of the hosted server, and the schematic review skill (licence: [PolyForm Shield 1.0.0](skills/ti-schematic-review/LICENSE.md), free to use, also at work). The server is listed in the official MCP Registry as `org.insightme.chipfinder/ti-chip-finder`.
 
 Found a wrong answer or a missing part? Open an issue here, or let your assistant call the `report_gap` tool.
 
