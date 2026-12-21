@@ -70,9 +70,10 @@ Other clients: https://chipfinder.insightme.org/#install
 | `find_parts` | Shortlist parts by parameter filters, package, status and price |
 | `get_part` | All data for one part: parameters, orderables with price breaks, stock, lifecycle and compliance, links, indexed datasheets, similar parts |
 | `compare_parts` | Side-by-side parameters for 2-8 parts |
-| `search_datasheets` | Page-level full-text search of indexed datasheets; returns doc, page, url, snippet and the parts each document covers |
+| `search_datasheets` | Page-level full-text search of TI documents (datasheets, application notes, user guides, safety documents, migration guides); returns doc, type, page, url, snippet and the parts each document covers |
 | `view_datasheet_page` | Image of one datasheet page, for plots, timing diagrams, pinout drawings and block diagrams |
 | `read_datasheet` | Full text of 1-4 consecutive pages of a document, with the parts the document covers |
+| `find_documents` | List TI documents by type, subject, part or family (application notes, white papers, safety manuals, migration guides, reference manuals, datasheets, errata), with revision dates and matching pages |
 | `get_layout_guidelines` | The board layout section of a part's own datasheet, word for word: what must sit close to which pin, how to route and ground, the thermal pad |
 | `run_sql` | Read-only SQL on the database, for questions the other tools cannot express |
 | `compare_pins` | Can part B replace part A on the same footprint: per shared package, only the pins that differ |
