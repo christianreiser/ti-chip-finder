@@ -83,17 +83,13 @@ def _extract_visible_words(page: fitz.Page) -> list[Word]:
     raw_words = page.get_text("words")
     # Identify invisible spans (render_mode == 3 or transparent/zero-size) if present
     invisible_texts: set[tuple[int, int, str]] = set()
-    try:
-        for b in page.get_text("dict").get("blocks", []):
-            for line in b.get("lines", []):
-                for sp in line.get("spans", []):
-                    # PyMuPDF sets flags; also Altium Smart PDF puts hyperlink overlays as tiny/hidden text
-                    if sp.get("size", 1) <= 0.2 or sp.get("alpha", 255) == 0:
-                        bx = sp.get("bbox", (0, 0, 0, 0))
-                        for tok in sp.get("text", "").split():
-                            invisible_texts.add((round(bx[0]), round(bx[1]), tok))
-    except Exception:
-        pass
+    for b in page.get_text("dict").get("blocks", []):
+        for line in b.get("lines", []):
+            for sp in line.get("spans", []):
+                if sp.get("size", 1) <= 0.2 or sp.get("alpha", 255) == 0:
+                    bx = sp.get("bbox", (0, 0, 0, 0))
+                    for tok in sp.get("text", "").split():
+                        invisible_texts.add((round(bx[0]), round(bx[1]), tok))
 
     # Detect whether this page has Altium Smart PDF overlay tags (PI* + CO* tokens)
     smart_hits = sum(1 for w in raw_words if ALTIUM_SMART_TAG_RE.match(w[4]))
@@ -655,12 +651,8 @@ def extract_pdf(
 
 
 def main(argv: list[str] | None = None) -> int:
-    # Ensure UTF-8 stdout on Windows consoles
     if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except Exception:
-            pass
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     ap = argparse.ArgumentParser(description="Extract structured schematic info and high-DPI crops from a schematic PDF.")
     ap.add_argument("pdf", help="Path to schematic PDF file.")
@@ -701,7 +693,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         report = extract_pdf(pdf_path, out_dir, pages_filter=pages_filter, dpi=args.dpi)
-    except Exception as e:
+    except (OSError, ValueError, RuntimeError) as e:
         sys.stderr.write(f"extract_pdf.py error: {e}\n")
         return 2
 

@@ -1,23 +1,18 @@
 """Unit tests for scripts/extract_pdf.py using synthetic vector and scanned PDFs."""
-import importlib.util
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import pymupdf
+
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import extract_pdf  # noqa: E402
 
-HAS_PYMUPDF = importlib.util.find_spec("pymupdf") is not None or importlib.util.find_spec("fitz") is not None
 
-
-@unittest.skipUnless(HAS_PYMUPDF, "PyMuPDF (pymupdf) not installed in this Python interpreter")
 class ExtractPdfTests(unittest.TestCase):
     def setUp(self):
-        import pymupdf
-
-        import extract_pdf
-
         self.fitz = pymupdf
         self.mod = extract_pdf
         self.tmp = tempfile.TemporaryDirectory(prefix="test_extract_pdf_")
