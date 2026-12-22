@@ -11,7 +11,24 @@ Not affiliated with or endorsed by Texas Instruments.
 
 ## Install
 
-**Claude Code**
+**Claude Code (recommended — plugin: MCP server + schematic review skill, with updates)**
+
+Inside Claude Code:
+
+```
+/plugin install ti-chip-finder --marketplace christianreiser/ti-chip-finder
+```
+
+Or from the shell:
+
+```sh
+claude plugin marketplace add christianreiser/ti-chip-finder
+claude plugin install ti-chip-finder@ti-chip-finder
+```
+
+Update later with `claude plugin update ti-chip-finder`, or enable auto-update for the marketplace in `/plugin` → Marketplaces.
+
+**Claude Code (MCP server only)**
 
 ```sh
 claude mcp add --transport http ti-chip-finder https://chipfinder.insightme.org/mcp
@@ -86,14 +103,21 @@ Other clients: https://chipfinder.insightme.org/#install
 
 ## Schematic review skill (Claude Code)
 
-[`skills/ti-schematic-review`](skills/ti-schematic-review) reviews an Altium or KiCad schematic, or a text netlist, against the datasheets of the TI parts on it. In a blind test on three boards it had never seen it found 7.5 of 10 planted mistakes; Claude alone found 5.7. [Method, numbers and limits](https://chipfinder.insightme.org/benchmark).
+[`skills/ti-schematic-review`](skills/ti-schematic-review) reviews an Altium or KiCad schematic, a text netlist, or a schematic PDF against the datasheets of the TI parts on it. In a blind test on three boards it had never seen it found 7.5 of 10 planted mistakes; Claude alone found 5.7. [Method, numbers and limits](https://chipfinder.insightme.org/benchmark).
+
+Included automatically when you install the Claude Code plugin above. Manual install (without the plugin):
 
 ```sh
 git clone https://github.com/christianreiser/ti-chip-finder
 mkdir -p ~/.claude/skills && cp -r ti-chip-finder/skills/ti-schematic-review ~/.claude/skills/
 ```
 
-Then connect the server as above, start a new session and ask: `Review the schematic in <folder>`. It is a second pair of eyes, not a sign-off. [What is sent where, and all options](skills/ti-schematic-review/README.md).
+Start a new session and ask: `Review the schematic in <folder>` (or `<file.pdf>`). It is a second pair of eyes, not a sign-off. [What is sent where, and all options](skills/ti-schematic-review/README.md).
+
+## Privacy
+
+- Schematic files and PDFs are read locally on your machine; only the tool call arguments (part numbers, packages, pins, search terms) are sent to `https://chipfinder.insightme.org/mcp`.
+- The server is run by Christian Reiser (not Texas Instruments) behind Cloudflare. It keeps a 30-day usage log of tool arguments (truncated to 300 chars) and `report_gap` notes to fix missing data; no IP addresses, account data, or answer texts are stored. Never pass net names, designators, component values, or customer/project names to tool calls. Full details: [Who sees what](skills/ti-schematic-review/README.md).
 
 ## Limits
 

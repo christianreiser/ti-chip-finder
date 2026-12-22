@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ti-chip-finder",
+  "description": "Independent Texas Instruments part data, datasheet search and schematic review plugin for Claude Code. Not affiliated with or endorsed by Texas Instruments.",
+  "owner": {
+    "name": "Christian Reiser",
+    "url": "https://github.com/christianreiser"
+  },
+  "plugins": [
+    {
+      "name": "ti-chip-finder",
+      "version": "1.1.0",
+      "description": "TI Chip Finder MCP server and schematic review skill (Altium, KiCad, netlists, schematic PDFs). Not affiliated with or endorsed by Texas Instruments.",
+      "author": {
+        "name": "Christian Reiser",
+        "url": "https://github.com/christianreiser"
+      },
+      "homepage": "https://chipfinder.insightme.org/",
+      "source": "./"
+    }
+  ]
+}

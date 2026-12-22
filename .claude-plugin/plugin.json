@@ -1,0 +1,24 @@
+{
+  "name": "ti-chip-finder",
+  "version": "1.1.0",
+  "description": "Texas Instruments part data, datasheets, pinouts, errata and schematic review skill (Altium, KiCad, text netlists, schematic PDFs). Not affiliated with or endorsed by Texas Instruments.",
+  "author": {
+    "name": "Christian Reiser",
+    "url": "https://github.com/christianreiser"
+  },
+  "homepage": "https://chipfinder.insightme.org/",
+  "repository": "https://github.com/christianreiser/ti-chip-finder",
+  "privacyPolicyUrl": "https://github.com/christianreiser/ti-chip-finder#privacy",
+  "license": "PolyForm-Shield-1.0.0",
+  "keywords": [
+    "texas-instruments",
+    "ti",
+    "mspm0",
+    "msp430",
+    "datasheets",
+    "schematic-review",
+    "electronics",
+    "hardware",
+    "mcp"
+  ]
+}
