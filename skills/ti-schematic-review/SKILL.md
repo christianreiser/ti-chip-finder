@@ -1,6 +1,6 @@
 ---
 name: ti-schematic-review
-description: Review a schematic (Altium .SchDoc project or KiCad .kicad_sch) against the datasheets of the Texas Instruments parts on it - supplies, required external parts, pin functions, reset, clock, debug, unused pins, lifecycle, errata. Use when asked to review or check a schematic, a netlist or a board design that uses TI chips, above all MSPM0 microcontrollers.
+description: Review a schematic (Altium .SchDoc project, KiCad .kicad_sch, text netlist, or schematic PDF) against the datasheets of the Texas Instruments parts on it - supplies, required external parts, pin functions, reset, clock, debug, unused pins, lifecycle, errata. Use when asked to review or check a schematic, a PDF schematic, a netlist or a board design that uses TI chips, above all MSPM0 microcontrollers.
 ---
 
 # TI schematic review
@@ -98,7 +98,37 @@ python3 <this skill's folder>/scripts/extract_netlist.py <project folder> --pins
 
 On Windows the command is `py` or `python` instead of `python3`; the output is always UTF-8.
 
-If the user gives a ready netlist as text, use it and skip this step. Read the whole output, with the section
+If the user gives a ready netlist as text, use it and skip this step.
+
+### If the user gives a schematic PDF (no Altium, KiCad or netlist files)
+
+Prefer Altium `.SchDoc`, KiCad `.kicad_sch` or an exported text netlist whenever available (they give exact
+pin-to-net connectivity). When only a `.pdf` exists, run the bundled PDF extractor (needs `pymupdf` / `fitz`; uses
+Python's own temp folder when `--out` is omitted, so Windows Git Bash and macOS paths both work cleanly):
+
+```
+python3 <this skill's folder>/scripts/extract_pdf.py <file.pdf> --out <scratch>/pdf --text <scratch>/pdf_extract.txt
+python3 <this skill's folder>/scripts/extract_pdf.py <file.pdf> --pages 24-25 --out <scratch>/pdf --text <scratch>/pdf_extract.txt
+python3 <this skill's folder>/scripts/extract_pdf.py <file.pdf> --crop 1 100,80,360,300 --out <scratch>/pdf --dpi 350
+```
+
+On Windows use `python` or `py` instead of `python3`. Do not hardcode `/tmp` in ad-hoc Windows scripts.
+
+How to review from the PDF extract:
+- Read `<scratch>/pdf_extract.txt` first: it lists detected TI part numbers, components with values and
+  `NO_STUFF`/`DNP`/`DNI` markers, pin-aligned IC tables (each pin tagged `[wire]`, `[label-aligned]` or
+  `[visual-verify]`), and the exact file paths of the rendered 300-DPI PNG crops (tall 48–100+ pin ICs are
+  auto-split into overlapping vertical strips so 4-pt labels stay sharp).
+- Use the extracted pin tables and component list to run the full Steps 2–3 checklist systematically against
+  `ti-chip-finder`, **and open the matching high-DPI PNG crop(s) to visually verify every finding, every supply/reset/
+  reference/clock circuit, and every `[visual-verify]` pin before reporting it**. Use `--crop` for any helper block
+  (address straps, reset supervisor, voltage reference, debug header) outside an IC's crop.
+- In the report header write `Netlist: PDF extract (visual verification; no CAD netlist)` and list any unread pages,
+  scanned pages or off-sheet nets under "Could not check". Never claim high confidence on a connection read only across
+  dense wires or off-sheet arrows without a label directly on the pin stub: cap those at `medium` ("verify visually
+  on sheet N").
+
+Read the whole output, with the section
 `COULD NOT READ` first: every line there limits what you can check, and goes into the report. Net names: a name
 like `NetC5_1` means the net has no name on the drawing. The extractor prints `--pins` tables with pin number,
 the pin name drawn on the symbol, the net and the other pins on it: work from these tables for every chip.
@@ -266,7 +296,9 @@ The checker rejects a "NET (pin N)" whose pin sits on another net.
 ## Step 6: check the report's form
 
 Write the report to a file and run
-`python3 <this skill's folder>/scripts/check_report.py <report file> --netlist <scratch>/netlist.txt --transcript auto`.
+`python3 <this skill's folder>/scripts/check_report.py <report file> --netlist <scratch>/netlist.txt --transcript auto`
+(in PDF mode, where there is no CAD netlist, omit `--netlist`: `check_report.py <report file> --transcript auto` still
+checks the report structure, every cited document and page, and every quoted rule against this session's TI tool results).
 The checker reads this session's file and takes from it every document and page the TI tools returned, with its
 words. Only if it finds no session file: give its path, or keep a text file with one `DOCUMENT PAGE` line per page a
 tool returned and one `get_part PART` line per part looked up, and pass it with `--pages`; the quotes are then not

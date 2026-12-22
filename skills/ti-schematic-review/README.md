@@ -27,7 +27,8 @@ Who sees what:
 
 ## Install
 
-Needs Claude Code and Python 3.9 or newer, no packages. From the folder that holds `ti-schematic-review`:
+Needs Claude Code and Python 3.9 or newer (no packages for Altium, KiCad or text netlists; optional `pip install pymupdf`
+for PDF schematics). From the folder that holds `ti-schematic-review`:
 
 ```
 mkdir -p ~/.claude/skills && cp -r ti-schematic-review ~/.claude/skills/
@@ -48,6 +49,11 @@ its path is printed at the end. Trust it only if the skill's check printed `PASS
 No Altium or KiCad files? `Review the netlist in <file>`: a text file that names every part with its part number and every
 net with its pins. The scripts check best against the layout `extract_netlist.py` prints; exports of other tools are untested.
 
+Only a schematic PDF? `Review the schematic in <file.pdf>` (needs `pymupdf`): runs `scripts/extract_pdf.py` to extract
+vector text, IC pin tables, component values and `NO_STUFF`/`DNP` flags, renders 300-DPI crops around each IC (auto-split
+into strips for tall 64–100+ pin ICs), and verifies every finding visually against the datasheets. Prefer Altium, KiCad or
+an exported netlist whenever available for exact pin-to-net connectivity.
+
 Without anyone to approve tool calls:
 
 ```
@@ -67,6 +73,8 @@ python3 scripts/extract_netlist.py <project folder> --pins U1,U2    # plus one p
 python3 scripts/extract_netlist.py <project folder> --only MCU      # only sheets whose file name contains MCU (marked PARTIAL)
 python3 scripts/extract_netlist.py <project folder> --allow-partial # print what could be read, marked PARTIAL
 python3 scripts/extract_netlist.py <project folder> --variant NAME  # another assembly variant than the current one
+python3 scripts/extract_pdf.py <file.pdf> --out <dir>               # PDF schematic -> structured text + 300-DPI IC crops
+python3 scripts/extract_pdf.py <file.pdf> --crop 1 100,80,360,300 --out <dir>  # custom high-DPI zoom crop (PDF points)
 python3 scripts/check_report.py <report.md> --netlist <netlist.txt> --transcript auto
                                                                     # reject rows that cite a page no tool returned
                                                                     # (auto = this session)
