@@ -191,8 +191,12 @@ MSPM0 and MSPM33 microcontrollers (`get_pins` and `get_design_rules` have their 
    with a GPIO as chip select, a UART without RX can only send.
 2. **Supplies.** Every VDD, VSS, VCORE, VDDA/VREF pin: connected, to which rail, and the rail's voltage (from the
    regulator that feeds it: its output voltage is in its own datasheet or set by its divider; compute it) inside
-   the supply range of `get_design_rules(categories=["supply","absolute_maximum"])`. Also every signal that enters
-   the chip from a part on another rail: its level against the pin's limits.
+   the supply range of `get_design_rules(categories=["supply","absolute_maximum"])`. Also every signal, sense/monitor
+   divider, or pull-up that enters the chip from another rail: check both its steady-state voltage against the pin's
+   limits and power-sequencing / back-powering — if the other rail can be powered while this chip's VDD is 0 V (an
+   early, always-on, or independently enabled rail not gated by this chip), any non-fail-safe pin with a `VDD + 0.3 V`
+   absolute maximum rating can back-power the chip through its ESD clamp diode (check the series/divider current
+   against the pin's diode/injection current limit, or list under "Could not check" when power-up order is not shown).
 3. **Required external parts.** `get_design_rules(part)` (give the orderable number when the schematic has it)
    summary. Rows of kind `required_part` (supply and core capacitors): present, on the right pin, value inside the
    stated range; missing or outside the range is a finding, a different value inside the range is not. Rows of kind
@@ -216,7 +220,11 @@ MSPM0 and MSPM33 microcontrollers (`get_pins` and `get_design_rules` have their 
    function instance; the pin type: open-drain pins need a pull-up to drive high, 5-V-tolerant only where the
    datasheet says so, analog functions only on pins that have them; direction (a TX pin to the other side's RX).
    Buses: I2C needs pull-ups on both lines (once per bus), SDA to SDA and SCL to SCL; UART crossed; SPI MOSI/MISO
-   (PICO/POCI) by role.
+   (PICO/POCI) by role. Outputs that enable or drive another power rail or stage (regulator EN, gate drive, reset):
+   check what holds the downstream input in a safe off-state while this chip is unpowered, in reset, or booting (when
+   pins are typically high-impedance); if the downstream stage can be powered earlier and no pull-down/pull-up is
+   fitted, report it when a datasheet requires it or list under "Could not check" when the downstream input's default
+   state is unknown.
 5. **Reset, clock, debug, boot.** `get_design_rules(categories=["reset","clock","debug","boot"])`: the NRST
    network (pull-up, capacitor, values), crystal pins with load capacitors or left free, SWDIO/SWCLK reachable on a
    connector and not loaded by other circuits (source: the debug rows, else the page of the datasheet or hardware

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "ti-chip-finder",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "TI Chip Finder MCP server and schematic review skill (Altium, KiCad, netlists, schematic PDFs). Not affiliated with or endorsed by Texas Instruments.",
       "author": {
         "name": "Christian Reiser",
