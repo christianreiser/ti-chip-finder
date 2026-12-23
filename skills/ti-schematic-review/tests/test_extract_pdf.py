@@ -173,6 +173,27 @@ class ExtractPdfTests(unittest.TestCase):
         rc_missing = self.mod.main([str(self.root / "nope.pdf"), "--out", str(out_dir)])
         self.assertEqual(rc_missing, 2)
 
+    def test_kicad_invisible_overlay_text_is_preserved(self):
+        pdf = self.root / "kicad_overlay.pdf"
+        doc = self.fitz.open()
+        page = doc.new_page(width=600, height=400)
+        page.draw_rect(self.fitz.Rect(200, 100, 320, 220), color=(0, 0, 0))
+        page.insert_text((200, 95), "U1", fontsize=6, render_mode=3)
+        page.insert_text((200, 228), "MSPM0G3507", fontsize=6, render_mode=3)
+        page.insert_text((100, 100), "C1", fontsize=6, render_mode=3)
+        page.insert_text((100, 108), "470n", fontsize=6, render_mode=3)
+        for idx, (pno, pname) in enumerate([("1", "VDD"), ("2", "VSS"), ("3", "NRST"), ("4", "VCORE"), ("5", "PA0"), ("6", "PA1"), ("7", "PA2"), ("8", "PA3"), ("9", "PA4"), ("10", "PA5")]):
+            y = 110 + idx * 10
+            page.insert_text((203, y), pname, fontsize=5, render_mode=3)
+            page.insert_text((190, y), pno, fontsize=5, render_mode=3)
+        doc.save(str(pdf))
+        doc.close()
+
+        txt = self.mod.extract_pdf(pdf, self.root / "out_overlay", dpi=150)
+        self.assertIn("MSPM0G3507", txt)
+        self.assertIn("NRST", txt)
+        self.assertIn("470n", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

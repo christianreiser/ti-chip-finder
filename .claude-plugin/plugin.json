@@ -1,6 +1,6 @@
 {
   "name": "ti-chip-finder",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Texas Instruments part data, datasheets, pinouts, errata and schematic review skill (Altium, KiCad, text netlists, schematic PDFs). Not affiliated with or endorsed by Texas Instruments.",
   "author": {
     "name": "Christian Reiser",

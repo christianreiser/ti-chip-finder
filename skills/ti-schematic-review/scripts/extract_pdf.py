@@ -44,8 +44,8 @@ DNP_RE = re.compile(
     re.I,
 )
 VALUE_RE = re.compile(
-    r"^(?:\d+(?:\.\d+)?\s*(?:[pnuµmkMG]?[FHΩR]|[kM]?ohm|[kM]?Hz|V|mV|A|mA|%)|"
-    r"\d+[kKmMrR]\d*|\d+uF|\d+nF|\d+pF|0R|0\s*ohm|1%|5%|0\.1%|X7R|X5R|C0G|NP0)$",
+    r"^(?:\d+(?:\.\d+)?\s*(?:[pnuµμmkMG]?[FHΩR]|[kM]?ohm|[kM]?Hz|V|mV|A|mA|%)|"
+    r"\d+(?:\.\d+)?[pnuµμ]|\d+[kKmMrR]\d*|\d+uF|\d+nF|\d+pF|0R|0\s*ohm|1%|5%|0\.1%|X7R|X5R|C0G|NP0)$",
     re.I,
 )
 TI_PART_RE = re.compile(
@@ -86,7 +86,7 @@ def _extract_visible_words(page: fitz.Page) -> list[Word]:
     for b in page.get_text("dict").get("blocks", []):
         for line in b.get("lines", []):
             for sp in line.get("spans", []):
-                if sp.get("size", 1) <= 0.2 or sp.get("alpha", 255) == 0:
+                if sp.get("size", 1) <= 0.2:
                     bx = sp.get("bbox", (0, 0, 0, 0))
                     for tok in sp.get("text", "").split():
                         invisible_texts.add((round(bx[0]), round(bx[1]), tok))
